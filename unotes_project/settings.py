@@ -176,6 +176,10 @@ CORS_ALLOWED_ORIGINS = [
 
 # Google Gemini API Key (Free tier available)
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
+GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-2.0-flash')
+AI_PROVIDER = os.environ.get('AI_PROVIDER', 'gemini').strip().lower()
+GROQ_API_KEY = os.environ.get('GROQ_API_KEY', '')
+GROQ_MODEL = os.environ.get('GROQ_MODEL', 'openai/gpt-oss-120b')
 
 # Production security settings (enabled when not DEBUG)
 if not DEBUG:

@@ -22,6 +22,8 @@
         </div>
         {% endif %}
 
+        <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">{% if ai_provider_enabled %}Generating sends up to the first 2,000 characters of this note to {{ ai_provider_name }}. If unavailable, a basic local summary is used.{% else %}No AI provider is configured. A basic local summary will be used.{% endif %} Review results for accuracy.</p>
+        {% if generation_source %}<p class="text-sm text-gray-600 dark:text-gray-300 mb-4">Generated using: {{ generation_source }}</p>{% endif %}
         {% if not summary %}
         <form method="post" class="mb-6">
             {% csrf_token %}

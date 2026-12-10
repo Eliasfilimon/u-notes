@@ -1,239 +1,42 @@
 {% extends 'notes/base.html' %}
-
 {% block content %}
-<div class="bg-white dark:bg-slate-900 w-full">
-    <!-- Hero Section -->
-    <div class="relative w-full overflow-hidden">
-        <div class="absolute inset-0 bg-gradient-to-br from-primary-600 via-primary-700 to-secondary-600 opacity-95"></div>
-        <div class="relative w-full px-4 sm:px-6 lg:px-8 py-16 sm:py-20 md:py-32 lg:py-40">
-            <div class="max-w-4xl mx-auto text-center">
-                <h1 class="text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-white mb-4 sm:mb-6 leading-tight drop-shadow-lg">
-                    Welcome to <span class="text-accent-300">U-Notes</span>
-                </h1>
-                <p class="text-base sm:text-lg md:text-xl lg:text-2xl text-primary-100 mb-6 sm:mb-8 max-w-3xl mx-auto leading-relaxed px-2 drop-shadow">
-                    The ultimate note-taking platform for <span class="font-bold text-white">Tanzanian university</span> students. Organize, search, and access your study materials anytime, anywhere.
-                </p>
-                <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center px-2">
-                    <a href="{% url 'signup' %}" class="w-full sm:w-auto bg-white text-primary-700 px-6 sm:px-8 py-3 sm:py-4 rounded-lg shadow-2xl hover:shadow-3xl hover:bg-primary-50 transition-all duration-300 transform hover:scale-105 font-bold sm:text-lg flex items-center justify-center sm:justify-start">
-                        <i class="fas fa-rocket mr-2"></i>
-                        Get Started Free
-                    </a>
-                    <a href="{% url 'login' %}" class="w-full sm:w-auto bg-transparent border-2 border-white text-white px-6 sm:px-8 py-3 sm:py-4 rounded-lg hover:bg-white hover:text-primary-700 transition-all duration-300 font-bold sm:text-lg flex items-center justify-center sm:justify-start">
-                        <i class="fas fa-sign-in-alt mr-2"></i>
-                        Sign In
-                    </a>
+<div class="overflow-hidden">
+    <section class="relative bg-[#f7f8ff] dark:bg-slate-900">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-indigo-200/40 dark:bg-indigo-900/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative max-w-7xl mx-auto px-5 sm:px-8 py-20 lg:py-28 grid lg:grid-cols-2 gap-14 items-center">
+            <div>
+                <span class="inline-flex items-center gap-2 rounded-full border border-primary-100 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs font-bold tracking-wide text-primary-700 dark:text-primary-300 uppercase"><span class="w-2 h-2 rounded-full bg-accent-500"></span> Made for your learning journey</span>
+                <h1 class="mt-7 text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.08] text-slate-900 dark:text-white">Better notes.<br><span class="text-primary-600 dark:text-primary-400">Brighter ideas.</span></h1>
+                <p class="mt-6 text-lg leading-8 text-slate-600 dark:text-slate-300 max-w-xl">Your courses, notes, and study materials, thoughtfully organized in one place. Spend less time searching and more time learning.</p>
+                <div class="mt-9 flex flex-col sm:flex-row gap-3">
+                    <a href="{% url 'signup' %}" class="inline-flex justify-center items-center gap-3 bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-4 rounded-xl shadow-lg shadow-primary-600/20 transition">Get started free <span aria-hidden="true">→</span></a>
+                    <a href="#features" class="inline-flex justify-center items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold px-6 py-4 rounded-xl hover:border-primary-300 transition">Explore features <span aria-hidden="true">↓</span></a>
+                </div>
+                <p class="mt-6 text-sm text-slate-500 dark:text-slate-400"><i class="far fa-heart text-primary-500 mr-2" aria-hidden="true"></i>Built for students, wherever you study.</p>
+            </div>
+            <div class="relative max-w-lg w-full mx-auto" aria-hidden="true">
+                <div class="absolute -inset-5 bg-primary-200/50 dark:bg-primary-900/30 rounded-[3rem] rotate-3"></div>
+                <div class="relative bg-white dark:bg-slate-800 rounded-3xl shadow-2xl shadow-indigo-900/10 border border-white dark:border-slate-700 p-6 sm:p-8">
+                    <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-700 pb-5"><span class="font-bold text-slate-900 dark:text-white"><span class="brand-mark"><i class="fas fa-book-open"></i></span> My study space</span><span class="text-xs text-slate-400">● ● ●</span></div>
+                    <div class="pt-7"><div class="text-xs font-bold tracking-widest text-primary-600 uppercase">Your workspace</div><div class="text-2xl font-bold mt-2 text-slate-900 dark:text-white">A little progress, every day.</div><p class="text-sm text-slate-500 mt-2">Everything you need to keep learning.</p></div>
+                    <div class="mt-7 grid grid-cols-2 gap-3"><div class="bg-indigo-50 dark:bg-slate-700 rounded-2xl p-4"><i class="far fa-file-alt text-primary-600"></i><div class="font-semibold mt-4">Lecture notes</div><div class="text-xs text-slate-500 mt-1">Ideas in one place</div></div><div class="bg-emerald-50 dark:bg-slate-700 rounded-2xl p-4"><i class="fas fa-layer-group text-accent-600"></i><div class="font-semibold mt-4">Study smarter</div><div class="text-xs text-slate-500 mt-1">Review with flashcards</div></div></div>
+                    <div class="mt-4 p-4 rounded-2xl border border-slate-100 dark:border-slate-700 flex items-center gap-4"><div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="far fa-folder-open"></i></div><div><div class="text-sm font-semibold">Organized by course</div><div class="text-xs text-slate-500 mt-1">Find what you need, when you need it</div></div></div>
                 </div>
             </div>
         </div>
-        <!-- Wave decoration -->
-        <div class="absolute bottom-0 left-0 right-0 w-full">
-            <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto" preserveAspectRatio="none">
-                <path d="M0 120L60 105C120 90 240 60 360 45C480 30 600 30 720 37.5C840 45 960 60 1080 67.5C1200 75 1320 75 1380 75L1440 75V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z" class="fill-white dark:fill-slate-900"/>
-            </svg>
+    </section>
+    <section id="features" class="max-w-7xl mx-auto px-5 sm:px-8 py-20 sm:py-24">
+        <div class="max-w-2xl"><p class="text-xs font-bold tracking-widest uppercase text-primary-600 dark:text-primary-400">A clearer way to study</p><h2 class="mt-4 text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">Everything in its right place.</h2><p class="mt-4 text-slate-600 dark:text-slate-300 leading-7">From the first lecture to exam day, make your study routine a little simpler.</p></div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">
+            <div class="bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-2xl p-7"><div class="w-12 h-12 rounded-xl bg-primary-50 dark:bg-slate-700 text-primary-600 flex items-center justify-center"><i class="fas fa-book-open"></i></div><h3 class="font-bold text-lg mt-6">Organize your courses</h3><p class="text-sm leading-6 text-slate-500 dark:text-slate-400 mt-2">Keep notes and documents together, neatly arranged by course and topic.</p></div>
+            <div class="bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-2xl p-7"><div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-slate-700 text-emerald-600 flex items-center justify-center"><i class="fas fa-search"></i></div><h3 class="font-bold text-lg mt-6">Find things faster</h3><p class="text-sm leading-6 text-slate-500 dark:text-slate-400 mt-2">Search your notes and get back to the ideas that matter.</p></div>
+            <div class="bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-2xl p-7"><div class="w-12 h-12 rounded-xl bg-purple-50 dark:bg-slate-700 text-purple-600 flex items-center justify-center"><i class="fas fa-layer-group"></i></div><h3 class="font-bold text-lg mt-6">Make knowledge stick</h3><p class="text-sm leading-6 text-slate-500 dark:text-slate-400 mt-2">Turn your notes into summaries and flashcards for your next review.</p></div>
+            <div class="bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-2xl p-7"><div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-slate-700 text-amber-600 flex items-center justify-center"><i class="fas fa-pen"></i></div><h3 class="font-bold text-lg mt-6">Capture your ideas</h3><p class="text-sm leading-6 text-slate-500 dark:text-slate-400 mt-2">Write rich notes and bring your study materials together.</p></div>
+            <div class="bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-2xl p-7"><div class="w-12 h-12 rounded-xl bg-rose-50 dark:bg-slate-700 text-rose-600 flex items-center justify-center"><i class="fas fa-share-alt"></i></div><h3 class="font-bold text-lg mt-6">Learn together</h3><p class="text-sm leading-6 text-slate-500 dark:text-slate-400 mt-2">Share notes and exchange ideas with fellow students.</p></div>
+            <div class="bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-2xl p-7"><div class="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-700 text-blue-600 flex items-center justify-center"><i class="fas fa-chart-line"></i></div><h3 class="font-bold text-lg mt-6">See your progress</h3><p class="text-sm leading-6 text-slate-500 dark:text-slate-400 mt-2">Get a clearer picture of your notes and learning activity.</p></div>
         </div>
-    </div>
-
-    <!-- Stats Section -->
-    <div class="w-full py-12 sm:py-16 md:py-20 bg-white dark:bg-slate-900">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 text-center">
-                <div class="p-4 sm:p-6 rounded-xl bg-gradient-to-br from-primary-50 to-primary-100 dark:from-primary-900 dark:to-primary-800 shadow-lg">
-                    <div class="text-4xl sm:text-5xl font-extrabold text-primary-600 dark:text-primary-300 mb-2">10K+</div>
-                    <div class="text-slate-600 dark:text-slate-300 text-base sm:text-lg font-semibold">Active Students</div>
-                </div>
-                <div class="p-4 sm:p-6 rounded-xl bg-gradient-to-br from-secondary-50 to-secondary-100 dark:from-secondary-900 dark:to-secondary-800 shadow-lg">
-                    <div class="text-4xl sm:text-5xl font-extrabold text-secondary-600 dark:text-secondary-300 mb-2">50K+</div>
-                    <div class="text-slate-600 dark:text-slate-300 text-base sm:text-lg font-semibold">Notes Created</div>
-                </div>
-                <div class="p-4 sm:p-6 rounded-xl bg-gradient-to-br from-accent-50 to-accent-100 dark:from-accent-900 dark:to-accent-800 shadow-lg">
-                    <div class="text-4xl sm:text-5xl font-extrabold text-accent-600 dark:text-accent-300 mb-2">99.9%</div>
-                    <div class="text-slate-600 dark:text-slate-300 text-base sm:text-lg font-semibold">Uptime</div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Features Section -->
-    <div class="w-full py-12 sm:py-16 md:py-20 bg-gradient-to-br from-slate-50 to-primary-50 dark:from-slate-800 dark:to-primary-900">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-10 sm:mb-16">
-                <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent mb-3 sm:mb-4">Powerful Features for Smart Students</h2>
-                <p class="text-lg sm:text-xl text-slate-600 dark:text-slate-300 max-w-2xl mx-auto px-2">Everything you need to succeed at university</p>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                <!-- Feature 1 -->
-                <div class="bg-white dark:bg-slate-700 p-6 sm:p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border-t-4 border-primary-500">
-                    <div class="flex items-center justify-center h-14 sm:h-16 w-14 sm:w-16 rounded-full bg-gradient-to-br from-primary-500 to-primary-600 text-white mx-auto mb-4 sm:mb-6 flex-shrink-0 shadow-lg">
-                        <i class="fas fa-book-open text-xl sm:text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3 text-center">Course Organization</h3>
-                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 text-center leading-relaxed">Organize notes by course codes and topics. Perfect structure for any university curriculum.</p>
-                </div>
-                <!-- Feature 2 -->
-                <div class="bg-white dark:bg-slate-700 p-6 sm:p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border-t-4 border-secondary-500">
-                    <div class="flex items-center justify-center h-14 sm:h-16 w-14 sm:w-16 rounded-full bg-gradient-to-br from-secondary-500 to-secondary-600 text-white mx-auto mb-4 sm:mb-6 flex-shrink-0 shadow-lg">
-                        <i class="fas fa-search text-xl sm:text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-3 text-center">Smart Search</h3>
-                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 text-center leading-relaxed">Find any note instantly with powerful full-text search across all your content.</p>
-                </div>
-                <!-- Feature 3 -->
-                <div class="bg-white dark:bg-gray-900 p-6 sm:p-8 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
-                    <div class="flex items-center justify-center h-14 sm:h-16 w-14 sm:w-16 rounded-full bg-gradient-to-br from-green-500 to-green-600 text-white mx-auto mb-4 sm:mb-6 flex-shrink-0">
-                        <i class="fas fa-tags text-xl sm:text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3 text-center">Tag System</h3>
-                    <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400 text-center leading-relaxed">Tag notes with keywords for quick filtering and exam preparation.</p>
-                </div>
-                <!-- Feature 4 -->
-                <div class="bg-white dark:bg-gray-900 p-6 sm:p-8 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
-                    <div class="flex items-center justify-center h-14 sm:h-16 w-14 sm:w-16 rounded-full bg-gradient-to-br from-red-500 to-red-600 text-white mx-auto mb-4 sm:mb-6 flex-shrink-0">
-                        <i class="fas fa-file-alt text-xl sm:text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3 text-center">Rich Text Editor</h3>
-                    <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400 text-center leading-relaxed">Format your notes beautifully with our powerful rich text editor.</p>
-                </div>
-                <!-- Feature 5 -->
-                <div class="bg-white dark:bg-gray-900 p-6 sm:p-8 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
-                    <div class="flex items-center justify-center h-14 sm:h-16 w-14 sm:w-16 rounded-full bg-gradient-to-br from-yellow-500 to-yellow-600 text-white mx-auto mb-4 sm:mb-6 flex-shrink-0">
-                        <i class="fas fa-upload text-xl sm:text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3 text-center">Document Upload</h3>
-                    <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400 text-center leading-relaxed">Upload and organize past papers, lecture notes, and study materials.</p>
-                </div>
-                <!-- Feature 6 -->
-                <div class="bg-white dark:bg-gray-900 p-6 sm:p-8 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
-                    <div class="flex items-center justify-center h-14 sm:h-16 w-14 sm:w-16 rounded-full bg-gradient-to-br from-indigo-500 to-indigo-600 text-white mx-auto mb-4 sm:mb-6 flex-shrink-0">
-                        <i class="fas fa-moon text-xl sm:text-2xl"></i>
-                    </div>
-                    <h3 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-3 text-center">Dark Mode</h3>
-                    <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400 text-center leading-relaxed">Study comfortably at any time with our eye-friendly dark mode.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Testimonial Section -->
-    <div class="w-full py-12 sm:py-16 md:py-20 bg-white dark:bg-gray-900">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-10 sm:mb-16">
-                <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-3 sm:mb-4">Loved by Students Across Tanzania</h2>
-                <p class="text-lg sm:text-xl text-gray-600 dark:text-gray-400 px-2">See what students are saying about U-Notes</p>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                <div class="bg-gray-50 dark:bg-gray-800 p-6 sm:p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
-                    <div class="flex items-center mb-4">
-                        <div class="text-yellow-400 text-lg sm:text-xl flex gap-1">
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                        </div>
-                    </div>
-                    <p class="text-sm sm:text-base text-gray-700 dark:text-gray-300 mb-4 italic leading-relaxed">"U-Notes has completely transformed how I study. Everything is so organized and easy to find!"</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 sm:w-12 h-10 sm:h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0">AS</div>
-                        <div class="min-w-0">
-                            <div class="font-bold text-gray-900 dark:text-white text-sm sm:text-base truncate">Amina Said</div>
-                            <div class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate">Computer Science, Year 3</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-gray-50 dark:bg-gray-800 p-6 sm:p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
-                    <div class="flex items-center mb-4">
-                        <div class="text-yellow-400 text-lg sm:text-xl flex gap-1">
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                        </div>
-                    </div>
-                    <p class="text-sm sm:text-base text-gray-700 dark:text-gray-300 mb-4 italic leading-relaxed">"The search feature is a lifesaver during exam season. I can find specific topics in seconds!"</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 sm:w-12 h-10 sm:h-12 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0">JM</div>
-                        <div class="min-w-0">
-                            <div class="font-bold text-gray-900 dark:text-white text-sm sm:text-base truncate">John Mwita</div>
-                            <div class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate">Business Admin, Year 2</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-gray-50 dark:bg-gray-800 p-6 sm:p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
-                    <div class="flex items-center mb-4">
-                        <div class="text-yellow-400 text-lg sm:text-xl flex gap-1">
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                        </div>
-                    </div>
-                    <p class="text-sm sm:text-base text-gray-700 dark:text-gray-300 mb-4 italic leading-relaxed">"Best note-taking app for university! The document upload feature is perfect for past papers."</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 sm:w-12 h-10 sm:h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0">FK</div>
-                        <div class="min-w-0">
-                            <div class="font-bold text-gray-900 dark:text-white text-sm sm:text-base truncate">Fatma Khalfan</div>
-                            <div class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate">Education, Year 4</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- CTA Section -->
-    <div class="relative w-full overflow-hidden bg-gradient-to-r from-blue-600 to-purple-700 py-12 sm:py-16 md:py-20">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-            <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4 sm:mb-6 leading-tight">Ready to Transform Your Studies?</h2>
-            <p class="text-base sm:text-lg md:text-xl text-blue-100 mb-6 sm:mb-8 max-w-2xl mx-auto leading-relaxed px-2">Join thousands of Tanzanian students who are already taking better notes and achieving better grades.</p>
-            <a href="{% url 'signup' %}" class="inline-block bg-white text-blue-700 px-6 sm:px-10 py-3 sm:py-4 rounded-lg shadow-2xl hover:shadow-3xl hover:bg-blue-50 transition-all duration-300 transform hover:scale-105 font-bold text-base sm:text-lg md:text-xl">
-                <i class="fas fa-graduation-cap mr-2"></i>
-                Start Your Journey Today
-            </a>
-            <p class="text-blue-100 mt-4 sm:mt-6 text-xs sm:text-sm px-2">Free forever • No credit card required • Get started in 30 seconds</p>
-        </div>
-        <!-- Decorative elements -->
-        <div class="absolute top-0 left-0 w-48 sm:w-64 h-48 sm:h-64 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
-        <div class="absolute bottom-0 right-0 w-48 sm:w-64 h-48 sm:h-64 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
-    </div>
-
-    <!-- Footer -->
-    <div class="bg-gray-900 text-gray-400 py-8 sm:py-12 w-full">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
-                <div>
-                    <h3 class="text-white font-bold text-lg sm:text-xl mb-3 sm:mb-4">U-Notes</h3>
-                    <p class="text-xs sm:text-sm leading-relaxed">Empowering Tanzanian students to take better notes and achieve academic excellence.</p>
-                </div>
-                <div>
-                    <h4 class="text-white font-semibold mb-3 sm:mb-4">Quick Links</h4>
-                    <ul class="space-y-2 text-xs sm:text-sm">
-                        <li><a href="{% url 'signup' %}" class="hover:text-white transition-colors">Sign Up</a></li>
-                        <li><a href="{% url 'login' %}" class="hover:text-white transition-colors">Login</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">About Us</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Contact</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="text-white font-semibold mb-3 sm:mb-4">Connect With Us</h4>
-                    <div class="flex space-x-4">
-                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
-                            <i class="fab fa-facebook text-xl sm:text-2xl"></i>
-                        </a>
-                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
-                            <i class="fab fa-twitter text-xl sm:text-2xl"></i>
-                        </a>
-                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
-                            <i class="fab fa-instagram text-xl sm:text-2xl"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <div class="border-t border-gray-800 mt-6 sm:mt-8 pt-6 sm:pt-8 text-center text-xs sm:text-sm">
-                <p>&copy; 2025 U-Notes. Developed by <span class="text-blue-400 font-semibold">elly23</span></p>
-            </div>
-        </div>
-    </div>
+    </section>
+    <section class="max-w-7xl mx-auto px-5 sm:px-8 pb-20"><div class="rounded-3xl bg-slate-900 px-7 py-12 sm:p-14 text-center"><p class="text-primary-300 text-xs font-bold uppercase tracking-widest">Your next chapter starts here</p><h2 class="mt-4 text-3xl sm:text-4xl font-bold text-white">Make space for your best ideas.</h2><p class="mt-4 text-slate-300">Bring your study materials together with U-Notes.</p><a href="{% url 'signup' %}" class="inline-flex mt-7 bg-white text-slate-900 rounded-xl px-6 py-3 font-semibold hover:bg-primary-50 transition">Create your account <span class="ml-3" aria-hidden="true">→</span></a></div></section>
+    <footer class="border-t border-slate-200 dark:border-slate-700"><div class="max-w-7xl mx-auto px-5 sm:px-8 py-7 flex flex-col sm:flex-row gap-3 justify-between text-sm text-slate-500"><span class="font-semibold text-slate-700 dark:text-slate-300">U-Notes<span class="text-primary-600">.</span> <span class="font-normal text-slate-500">A little more organized, every day.</span></span><div class="flex gap-5"><a href="{% url 'login' %}" class="hover:text-primary-600">Sign in</a><a href="{% url 'signup' %}" class="hover:text-primary-600">Get started</a></div></div></footer>
 </div>
 {% endblock %}

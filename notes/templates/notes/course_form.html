@@ -2,16 +2,20 @@
 
 {% block content %}
 <div class="bg-white dark:bg-gray-800 p-4 sm:p-6 lg:p-10 rounded-xl shadow-lg w-full max-w-2xl mx-auto">
+    {% if request.session.onboarding %}<p class="text-primary-600 font-semibold mb-3">Welcome! Step 1 of 3 · Add your first course</p>{% endif %}
     <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-gray-200 mb-6 sm:mb-8">{% if form.instance.pk %}Edit Course{% else %}Create a New Course{% endif %}</h2>
     <form method="post" class="space-y-4 sm:space-y-6">
         {% csrf_token %}
+        {{ form.non_field_errors }}
         <div>
             <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Course Name</label>
             {{ form.name }}
+            {{ form.name.errors }}
         </div>
         <div>
             <label for="{{ form.course_code.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Course Code</label>
             {{ form.course_code }}
+            {{ form.course_code.errors }}
         </div>
         <div>
             <label for="{{ form.instructor.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Instructor</label>

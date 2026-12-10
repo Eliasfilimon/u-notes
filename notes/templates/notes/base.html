@@ -21,11 +21,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>U-Notes</title>
+    <title>{% block title %}U-Notes — Your study space{% endblock %}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
-            darkMode: 'class'
+            darkMode: 'class',
+            theme: { extend: { colors: {
+                primary: {50:'#eef2ff',100:'#e0e7ff',300:'#a5b4fc',400:'#818cf8',500:'#6366f1',600:'#4f46e5',700:'#4338ca',800:'#3730a3',900:'#312e81'},
+                secondary: {50:'#f7f2ff',100:'#eee5ff',300:'#cfb4fa',500:'#a779e5',600:'#8b5bc7',700:'#7348a5',900:'#492d69'},
+                accent: {50:'#f0fdfa',100:'#ccfbf1',300:'#5eead4',500:'#14b8a6',600:'#0f766e',700:'#115e59',900:'#134e4a'}
+            } } }
         }
     </script>
     <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js" defer></script>
@@ -36,41 +41,55 @@
             font-family: 'Inter', sans-serif;
         }
         [x-cloak] { display: none !important; }
+        html { scroll-behavior: smooth; }
+        body { min-height: 100vh; letter-spacing: -.01em; }
+        :focus-visible { outline: 3px solid #8495f5; outline-offset: 3px; }
+        .app-main { max-width: 1280px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+        .app-main.landing-main { max-width: none; padding: 0; }
+        .app-nav { background: rgba(255,255,255,.94); backdrop-filter: blur(16px); border-bottom: 1px solid #e8eaf2; box-shadow: none; }
+        .dark .app-nav { background: rgba(15,23,42,.94); border-color: #334155; }
+        .brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 35px; height: 35px; border-radius: 11px; background: #4f46e5; color: white; font-size: 15px; margin-right: 9px; }
+        .app-main input:not([type=checkbox]):not([type=radio]):not([type=file]), .app-main select, .app-main textarea { max-width: 100%; }
+        .app-main .errorlist { color: #b91c1c; font-size: .875rem; margin-top: .5rem; }
+        .dark .app-main .errorlist { color: #fca5a5; }
+        @media (max-width: 640px) { .app-main { padding: 1.75rem 1rem 4rem; } .app-main.landing-main { padding: 0; } }
     </style>
 </head>
-<body class="bg-gradient-to-br from-slate-50 via-purple-50 to-blue-50 dark:bg-gradient-to-br dark:from-slate-900 dark:via-purple-900 dark:to-blue-900 text-slate-800 dark:text-slate-100 font-sans" @dark-mode-changed.window="updateTheme()">
-    <nav x-data="{ mobileMenuOpen: false }" class="bg-white dark:bg-slate-800 shadow-lg sticky top-0 z-40 border-b-4 border-gradient-to-r from-primary-600 to-secondary-500">
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-sans" @dark-mode-changed.window="updateTheme()">
+    {% if clear_note_draft %}<script>try { sessionStorage.removeItem('unotes-draft:{{ request.user.pk }}:{{ clear_note_draft|escapejs }}'); } catch (_) {}</script>{% endif %}
+    <nav x-data="{ mobileMenuOpen: false }" class="app-nav sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
                 <div class="flex items-center flex-1">
-                    <a href="{% url 'home' %}" class="text-2xl font-extrabold bg-gradient-to-r from-primary-600 to-secondary-500 bg-clip-text text-transparent flex-shrink-0">U-Notes</a>
-                    <div class="hidden md:block flex-1">
-                        <div class="ml-10 flex items-baseline space-x-4">
-                            <a href="{% url 'note_list' %}" class="text-slate-700 dark:text-slate-300 hover:bg-primary-100 dark:hover:bg-primary-900 hover:text-primary-700 dark:hover:text-primary-300 px-3 py-2 rounded-md text-sm font-semibold transition-all duration-200">My Notes</a>
+                    <a href="{% url 'home' %}" class="text-xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center flex-shrink-0"><span class="brand-mark"><i class="fas fa-book-open" aria-hidden="true"></i></span>U-Notes<span class="text-primary-600">.</span></a>
+                    {% if user.is_authenticated %}<div class="hidden xl:block flex-1">
+                        <div class="ml-6 flex items-baseline space-x-1">
+                            <a href="{% url 'note_list' %}" {% if request.resolver_match.url_name == 'note_list' %}aria-current="page"{% endif %} class="{% if request.resolver_match.url_name == 'note_list' %}bg-primary-50 text-primary-700 dark:bg-slate-700 dark:text-primary-300{% else %}text-slate-700 dark:text-slate-300{% endif %} hover:bg-primary-100 dark:hover:bg-primary-900 px-3 py-2 rounded-lg text-sm font-semibold transition">My Notes</a>
                             <a href="{% url 'shared_notes_list' %}" class="text-slate-700 dark:text-slate-300 hover:bg-accent-100 dark:hover:bg-accent-900 hover:text-accent-700 dark:hover:text-accent-300 px-3 py-2 rounded-md text-sm font-semibold transition-all duration-200">
                                 <i class="fas fa-share-alt mr-1"></i>Shared
                             </a>
                             <a href="{% url 'analytics_dashboard' %}" class="text-slate-700 dark:text-slate-300 hover:bg-secondary-100 dark:hover:bg-secondary-900 hover:text-secondary-700 dark:hover:text-secondary-300 px-3 py-2 rounded-md text-sm font-semibold transition-all duration-200">
                                 <i class="fas fa-chart-line mr-1"></i>Analytics
                             </a>
+                            <a href="{% url 'reminders' %}" class="text-slate-700 dark:text-slate-300 hover:bg-primary-100 px-3 py-2 rounded-md text-sm font-semibold">Reminders</a>
                             <a href="{% url 'document_list' %}" class="text-slate-700 dark:text-slate-300 hover:bg-primary-100 dark:hover:bg-primary-900 hover:text-primary-700 dark:hover:text-primary-300 px-3 py-2 rounded-md text-sm font-semibold transition-all duration-200">Documents</a>
                             <a href="{% url 'course_list' %}" class="text-slate-700 dark:text-slate-300 hover:bg-accent-100 dark:hover:bg-accent-900 hover:text-accent-700 dark:hover:text-accent-300 px-3 py-2 rounded-md text-sm font-semibold transition-all duration-200">Courses</a>
                             <a href="{% url 'topic_list' %}" class="text-slate-700 dark:text-slate-300 hover:bg-secondary-100 dark:hover:bg-secondary-900 hover:text-secondary-700 dark:hover:text-secondary-300 px-3 py-2 rounded-md text-sm font-semibold transition-all duration-200">Topics</a>
                         </div>
-                    </div>
+                    </div>{% endif %}
                 </div>
-                <div class="hidden md:flex items-center gap-4 flex-shrink-0">
-                    <a href="{% url 'note_create' %}" class="bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-4 py-2 rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105 whitespace-nowrap font-semibold">
+                {% if user.is_authenticated %}<div class="hidden xl:flex items-center gap-3 flex-shrink-0">
+                    <a href="{% url 'note_create' %}" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2.5 rounded-xl transition whitespace-nowrap font-semibold">
                         <i class="fas fa-plus mr-2"></i>New Note
                     </a>
                     <form action="{% url 'search_results' %}" method="get" class="relative">
                         <input type="text" name="q" class="w-48 bg-slate-100 dark:bg-slate-700 border-2 border-primary-300 dark:border-primary-600 rounded-full py-2 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-slate-600 focus:border-primary-500 focus:ring-2 focus:ring-primary-300 dark:focus:ring-primary-600 text-sm" placeholder="Search notes...">
-                        <button type="submit" class="absolute right-3 top-2.5 text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
+                        <button type="submit" aria-label="Search notes" class="absolute right-3 top-2.5 text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
                             <i class="fas fa-search"></i>
                         </button>
                     </form>
                     <div class="relative" x-data="{ userMenuOpen: false }">
-                        <button @click="userMenuOpen = !userMenuOpen" class="p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-primary-100 dark:hover:bg-primary-900 hover:text-primary-700 dark:hover:text-primary-300 focus:outline-none transition-all duration-200">
+                        <button @click="userMenuOpen = !userMenuOpen" aria-label="Account menu" :aria-expanded="userMenuOpen.toString()" class="p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-primary-100 dark:hover:bg-primary-900 hover:text-primary-700 dark:hover:text-primary-300 focus:outline-none transition-all duration-200">
                             <i class="fas fa-user-circle fa-lg"></i>
                         </button>
                         <div x-show="userMenuOpen" @click.away="userMenuOpen = false" x-cloak class="origin-top-right absolute right-0 mt-2 w-48 rounded-lg shadow-xl py-1 bg-white dark:bg-slate-700 ring-1 ring-black ring-opacity-5 z-50 border-t-2 border-primary-500">
@@ -81,13 +100,13 @@
                             </form>
                         </div>
                     </div>
-                    <button @click="darkMode = (darkMode === 'dark' ? 'light' : 'dark')" class="p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-accent-100 dark:hover:bg-accent-900 hover:text-accent-700 dark:hover:text-accent-300 focus:outline-none transition-all duration-200">
+                    <button @click="darkMode = (darkMode === 'dark' ? 'light' : 'dark')" aria-label="Toggle dark mode" class="p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-accent-100 dark:hover:bg-accent-900 hover:text-accent-700 dark:hover:text-accent-300 focus:outline-none transition-all duration-200">
                         <i class="fas fa-sun" x-show="darkMode === 'dark'" x-cloak></i>
                         <i class="fas fa-moon" x-show="darkMode !== 'dark'" x-cloak></i>
                     </button>
-                </div>
-                <div class="md:hidden flex items-center gap-2">
-                    <button @click="mobileMenuOpen = !mobileMenuOpen" class="inline-flex items-center justify-center p-2 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-primary-100 dark:hover:bg-primary-900 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500 transition-all duration-200">
+                </div>{% else %}<div class="flex items-center gap-3"><a href="{% url 'login' %}" class="text-sm font-semibold text-slate-600 dark:text-slate-200 px-3 py-2">Sign in</a><a href="{% url 'signup' %}" class="bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl">Get started <span aria-hidden="true">→</span></a></div>{% endif %}
+                {% if user.is_authenticated %}<div class="xl:hidden flex items-center gap-2">
+                    <button @click="mobileMenuOpen = !mobileMenuOpen" :aria-expanded="mobileMenuOpen.toString()" class="inline-flex items-center justify-center p-2 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-primary-100 dark:hover:bg-primary-900 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500 transition-all duration-200">
                         <span class="sr-only">Open main menu</span>
                         <svg x-show="!mobileMenuOpen" class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -96,15 +115,15 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
                     </button>
-                    <button @click="darkMode = (darkMode === 'dark' ? 'light' : 'dark')" class="p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-accent-100 dark:hover:bg-accent-900 focus:outline-none transition-all duration-200">
+                    <button @click="darkMode = (darkMode === 'dark' ? 'light' : 'dark')" aria-label="Toggle dark mode" class="p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-accent-100 dark:hover:bg-accent-900 focus:outline-none transition-all duration-200">
                         <i class="fas fa-sun text-lg" x-show="darkMode === 'dark'" x-cloak></i>
                         <i class="fas fa-moon text-lg" x-show="darkMode !== 'dark'" x-cloak></i>
                     </button>
-                </div>
+                </div>{% endif %}
             </div>
         </div>
 
-        <div x-show="mobileMenuOpen" x-transition:enter="transition ease-out duration-100" x-transition:enter-start="transform opacity-0 scale-95" x-transition:enter-end="transform opacity-100 scale-100" x-transition:leave="transition ease-in duration-75" x-transition:leave-start="transform opacity-100 scale-100" x-transition:leave-end="transform opacity-0 scale-95" class="md:hidden origin-top-right absolute left-0 right-0 mt-0 shadow-lg bg-white dark:bg-gray-800 ring-1 ring-black ring-opacity-5" x-cloak>
+        {% if user.is_authenticated %}<div x-show="mobileMenuOpen" x-transition:enter="transition ease-out duration-100" x-transition:enter-start="transform opacity-0 scale-95" x-transition:enter-end="transform opacity-100 scale-100" x-transition:leave="transition ease-in duration-75" x-transition:leave-start="transform opacity-100 scale-100" x-transition:leave-end="transform opacity-0 scale-95" class="xl:hidden origin-top-right absolute left-0 right-0 mt-0 shadow-lg bg-white dark:bg-gray-800 ring-1 ring-black ring-opacity-5 max-h-[85vh] overflow-y-auto" x-cloak>
             <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
                 <a href="{% url 'note_list' %}" @click="mobileMenuOpen = false" class="text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 block px-3 py-2 rounded-md text-base font-medium transition-colors">My Notes</a>
                 <a href="{% url 'shared_notes_list' %}" @click="mobileMenuOpen = false" class="text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 block px-3 py-2 rounded-md text-base font-medium transition-colors">
@@ -113,6 +132,7 @@
                 <a href="{% url 'analytics_dashboard' %}" @click="mobileMenuOpen = false" class="text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 block px-3 py-2 rounded-md text-base font-medium transition-colors">
                     <i class="fas fa-chart-line mr-1"></i>Analytics
                 </a>
+                <a href="{% url 'reminders' %}" class="text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 block px-3 py-2 rounded-md text-base font-medium">Reminders</a>
                 <a href="{% url 'document_list' %}" @click="mobileMenuOpen = false" class="text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 block px-3 py-2 rounded-md text-base font-medium transition-colors">Documents</a>
                 <a href="{% url 'course_list' %}" @click="mobileMenuOpen = false" class="text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 block px-3 py-2 rounded-md text-base font-medium transition-colors">Courses</a>
                 <a href="{% url 'topic_list' %}" @click="mobileMenuOpen = false" class="text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 block px-3 py-2 rounded-md text-base font-medium transition-colors">Topics</a>
@@ -123,7 +143,7 @@
             <div class="px-2 pt-2 pb-3 border-t border-gray-200 dark:border-gray-700">
                 <form action="{% url 'search_results' %}" method="get" class="relative px-3 py-2 mb-3">
                     <input type="text" name="q" class="w-full bg-gray-100 dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 rounded-lg py-2 px-4 leading-tight focus:outline-none focus:bg-white dark:focus:bg-gray-600 focus:border-blue-500 text-sm" placeholder="Search notes...">
-                    <button type="submit" class="absolute right-5 top-3.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                    <button type="submit" aria-label="Search notes" class="absolute right-5 top-3.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
                         <i class="fas fa-search"></i>
                     </button>
                 </form>
@@ -146,10 +166,11 @@
                     </form>
                 </div>
             </div>
-        </div>
+        </div>{% endif %}
     </nav>
     <main class="min-h-screen">
-        <div class="w-full">
+        <div class="app-main {% if request.resolver_match.url_name == 'home' and not user.is_authenticated %}landing-main{% endif %}">
+            {% if request.session.onboarding %}<form method="post" action="{% url 'skip_onboarding' %}" class="max-w-2xl mx-auto mb-4 text-right">{% csrf_token %}<button class="text-sm text-slate-500 hover:text-primary-600">Skip setup</button></form>{% endif %}
             {% block content %}{% endblock %}
         </div>
     </main>

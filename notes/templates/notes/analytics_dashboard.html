@@ -4,60 +4,31 @@
 
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="mb-4 sm:mb-6">
-        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            <i class="fas fa-chart-line mr-2 text-blue-600"></i>Analytics Dashboard
+    <div class="mb-8">
+        <p class="text-xs font-bold tracking-widest uppercase text-primary-600 dark:text-primary-400 mb-2">Your learning journey</p>
+        <h1 class="text-3xl sm:text-4xl tracking-tight font-bold text-gray-900 dark:text-white mb-2">
+            Your progress
         </h1>
-        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400">Track your learning progress and study habits</p>
+        <p class="text-sm sm:text-base text-gray-500 dark:text-gray-400">A little look at how your study space is growing.</p>
     </div>
 
     <!-- Stats Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
-        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-lg p-4 sm:p-6 text-white">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-blue-100 text-xs sm:text-sm mb-1">Total Notes</p>
-                    <p class="text-2xl sm:text-3xl font-bold">{{ total_notes }}</p>
-                </div>
-                <i class="fas fa-sticky-note text-3xl sm:text-4xl text-blue-200"></i>
-            </div>
-        </div>
-        
-        <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg shadow-lg p-4 sm:p-6 text-white">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-purple-100 text-xs sm:text-sm mb-1">Courses</p>
-                    <p class="text-2xl sm:text-3xl font-bold">{{ total_courses }}</p>
-                </div>
-                <i class="fas fa-book text-3xl sm:text-4xl text-purple-200"></i>
-            </div>
-        </div>
-        
-        <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-lg shadow-lg p-4 sm:p-6 text-white">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-green-100 text-xs sm:text-sm mb-1">Topics</p>
-                    <p class="text-2xl sm:text-3xl font-bold">{{ total_topics }}</p>
-                </div>
-                <i class="fas fa-bookmark text-3xl sm:text-4xl text-green-200"></i>
-            </div>
-        </div>
-        
-        <div class="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-lg p-4 sm:p-6 text-white">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-orange-100 text-xs sm:text-sm mb-1">Flashcards</p>
-                    <p class="text-2xl sm:text-3xl font-bold">{{ total_flashcards }}</p>
-                </div>
-                <i class="fas fa-layer-group text-3xl sm:text-4xl text-orange-200"></i>
-            </div>
-        </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6 sm:mb-8">
+        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5"><div class="flex items-center justify-between"><p class="text-sm text-slate-600 dark:text-slate-300">Total notes</p><i class="far fa-sticky-note text-primary-600 dark:text-primary-400" aria-hidden="true"></i></div><p class="text-3xl font-bold mt-4">{{ total_notes }}</p></div>
+        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5"><div class="flex items-center justify-between"><p class="text-sm text-slate-600 dark:text-slate-300">Courses</p><i class="fas fa-book text-primary-600 dark:text-primary-400" aria-hidden="true"></i></div><p class="text-3xl font-bold mt-4">{{ total_courses }}</p></div>
+        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5"><div class="flex items-center justify-between"><p class="text-sm text-slate-600 dark:text-slate-300">Topics</p><i class="far fa-bookmark text-primary-600 dark:text-primary-400" aria-hidden="true"></i></div><p class="text-3xl font-bold mt-4">{{ total_topics }}</p></div>
+        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5"><div class="flex items-center justify-between"><p class="text-sm text-slate-600 dark:text-slate-300">Flashcards</p><i class="fas fa-layer-group text-accent-600 dark:text-teal-300" aria-hidden="true"></i></div><p class="text-3xl font-bold mt-4">{{ total_flashcards }}</p></div>
     </div>
+
+    <section class="mb-6 sm:mb-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-4"><div><h2 class="text-lg font-semibold">Study reminders</h2><p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Your next reviews, all in one place.</p></div><a href="{% url 'reminders' %}" class="text-sm font-semibold text-primary-700 dark:text-primary-300 hover:underline">View all →</a></div>
+        {% if upcoming_reminders %}<div class="mt-4 divide-y divide-slate-100 dark:divide-slate-700">{% for reminder in upcoming_reminders %}<div class="py-3 flex flex-wrap justify-between gap-2"><a href="{% url 'note_detail' reminder.note.pk %}" class="font-medium text-slate-800 dark:text-slate-100 hover:text-primary-600">{{ reminder.note.title }}</a><span class="text-sm text-slate-600 dark:text-slate-300">{% if reminder.due_at <= now %}<span class="text-red-700 dark:text-red-300 font-semibold">Due · </span>{% endif %}{{ reminder.due_at|date:"M j, Y, P" }}</span></div>{% endfor %}</div>{% else %}<p class="mt-4 text-sm text-slate-500 dark:text-slate-400">No upcoming reminders. <a href="{% url 'reminders' %}" class="text-primary-700 dark:text-primary-300 font-semibold">Plan a review</a></p>{% endif %}
+    </section>
 
     <!-- Charts Row -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8">
         <!-- Notes Created Chart -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 sm:p-6">
             <h3 class="text-base sm:text-lg font-semibold text-gray-800 dark:text-gray-200 mb-3 sm:mb-4">
                 <i class="fas fa-chart-bar mr-2 text-blue-600"></i>Notes Created (Last 7 Days)
             </h3>
@@ -65,7 +36,7 @@
         </div>
         
         <!-- Activity Types Chart -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 sm:p-6">
             <h3 class="text-base sm:text-lg font-semibold text-gray-800 dark:text-gray-200 mb-3 sm:mb-4">
                 <i class="fas fa-chart-pie mr-2 text-purple-600"></i>Activity Distribution
             </h3>
@@ -76,7 +47,7 @@
     <!-- Active Courses & Recent Activity -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         <!-- Most Active Courses -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 sm:p-6">
             <h3 class="text-base sm:text-lg font-semibold text-gray-800 dark:text-gray-200 mb-3 sm:mb-4">
                 <i class="fas fa-fire mr-2 text-orange-600"></i>Most Active Courses
             </h3>
@@ -101,7 +72,7 @@
         </div>
         
         <!-- Recent Activity -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 sm:p-6">
             <h3 class="text-base sm:text-lg font-semibold text-gray-800 dark:text-gray-200 mb-3 sm:mb-4">
                 <i class="fas fa-history mr-2 text-green-600"></i>Recent Activity
             </h3>
@@ -143,7 +114,7 @@
     </div>
 
     <!-- Stats Summary -->
-    <div class="mt-8 bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-lg shadow-lg p-6 border border-indigo-200 dark:border-indigo-700">
+    <div class="mt-8 bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-2xl p-6 border border-indigo-100 dark:border-indigo-700">
         <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-4">
             <i class="fas fa-trophy mr-2 text-yellow-600"></i>Your Progress
         </h3>
@@ -175,8 +146,8 @@ new Chart(notesCtx, {
         datasets: [{
             label: 'Notes Created',
             data: {{ daily_notes|safe }},
-            borderColor: 'rgb(59, 130, 246)',
-            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            borderColor: '#4f46e5',
+            backgroundColor: 'rgba(79, 70, 229, 0.1)',
             tension: 0.4,
             fill: true
         }]
@@ -209,11 +180,11 @@ new Chart(activityCtx, {
         datasets: [{
             data: {{ activity_data|safe }},
             backgroundColor: [
-                'rgb(59, 130, 246)',   // blue
-                'rgb(147, 51, 234)',   // purple
-                'rgb(34, 197, 94)',    // green
-                'rgb(251, 146, 60)',   // orange
-                'rgb(236, 72, 153)'    // pink
+                '#4f46e5',
+                '#0f766e',
+                '#818cf8',
+                '#94a3b8',
+                '#5eead4'
             ]
         }]
     },

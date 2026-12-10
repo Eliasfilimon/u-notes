@@ -1,0 +1,25 @@
+{% extends 'notes/base.html' %}
+{% block title %}Study reminders — U-Notes{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <p class="text-xs uppercase tracking-widest font-bold text-primary-600">Plan your study</p>
+    <h1 class="text-3xl font-bold mt-2">Study reminders</h1>
+    <p class="text-slate-600 dark:text-slate-300 mt-2">Keep track of what you want to review. Reminders appear here; they are not sent as notifications.</p>
+    <form method="post" class="mt-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 space-y-4">
+        {% csrf_token %}
+        <h2 class="font-bold text-lg">Plan your next review</h2>
+        {{ form.non_field_errors }}
+        <div><label for="{{ form.note.id_for_label }}" class="block text-sm font-semibold mb-2">Note</label>{{ form.note }}{{ form.note.errors }}</div>
+        <div><label for="{{ form.due_at.id_for_label }}" class="block text-sm font-semibold mb-2">Date and time</label>{{ form.due_at }}{{ form.due_at.errors }}</div>
+        <button class="bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl px-5 py-3" type="submit">Add reminder</button>
+    </form>
+    <div class="mt-6 space-y-3">
+        {% for reminder in reminders %}
+        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 flex flex-wrap justify-between items-center gap-3">
+            <div><a href="{% url 'note_detail' reminder.note.pk %}" class="font-semibold text-primary-700 dark:text-primary-300">{{ reminder.note.title }}</a><p class="text-sm text-slate-600 dark:text-slate-300 mt-1">{{ reminder.due_at|date:"M j, Y, P" }} · <span class="{% if reminder.completed %}text-accent-600 dark:text-teal-300{% elif reminder.due_at <= now %}text-red-700 dark:text-red-300{% endif %}">{% if reminder.completed %}Completed{% elif reminder.due_at <= now %}Due{% else %}Upcoming{% endif %}</span></p></div>
+            {% if not reminder.completed %}<form method="post" action="{% url 'complete_reminder' reminder.pk %}">{% csrf_token %}<button class="border border-slate-300 dark:border-slate-600 hover:border-accent-600 rounded-lg px-4 py-2 text-sm font-semibold">Mark complete</button></form>{% endif %}
+        </div>
+        {% empty %}<p class="text-gray-500 p-5">No reminders yet. Choose a note and a time above.</p>{% endfor %}
+    </div>
+</div>
+{% endblock %}

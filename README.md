@@ -1,84 +1,44 @@
-# U-Notes Deployment Guide
+# U-Notes
 
-This guide shows how to deploy the Django app to the internet using two approaches:
+U-Notes is a Django application for organizing study materials by course and topic. It includes rich-text notes, documents, note sharing and comments, search, flashcards, summaries, study reminders, and an analytics dashboard.
 
-## Option A: Managed Hosting (Render)
+## Local development
 
-1. Push your project to a Git repository (GitHub/GitLab).
-2. Create a new **Render Web Service** from the repo.
-3. Set **Build Command**: `pipenv install --system --deploy && python manage.py collectstatic --noinput`
-4. Set **Start Command**: `gunicorn unotes_project.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --timeout 120`
-5. Add environment variables:
-   - `DJANGO_SECRET_KEY`: strong random string
-   - `DJANGO_DEBUG`: `False`
-   - `DJANGO_ALLOWED_HOSTS`: `yourservice.onrender.com`
-   - `DJANGO_CSRF_TRUSTED_ORIGINS`: `https://yourservice.onrender.com`
-6. Render will provision a public URL with TLS automatically.
+The application runs on Python 3.12 with SQLite. Create a virtual environment, activate it, and install the dependencies:
 
-Notes:
-- For persistent file uploads, use an external storage (e.g., S3) instead of local `media/`.
-- For production database, prefer PostgreSQL (Render offers managed Postgres).
-
-## Option B: VPS (Ubuntu + Nginx + Gunicorn)
-
-1. SSH into your server and install dependencies:
-   ```bash
-   sudo apt update
-   sudo apt install python3-pip python3-venv nginx
-   pip install pipenv gunicorn
-   ```
-2. Copy project to server (e.g., `/var/www/unotes/app`) and create directories:
-   ```bash
-   sudo mkdir -p /var/www/unotes/{app,staticfiles,media}
-   sudo chown -R www-data:www-data /var/www/unotes
-   ```
-3. Configure environment variables in `/var/www/unotes/env` (optional):
-   ```bash
-   DJANGO_SECRET_KEY=your-secret
-   DJANGO_DEBUG=False
-   DJANGO_ALLOWED_HOSTS=yourdomain.com,www.yourdomain.com
-   DJANGO_CSRF_TRUSTED_ORIGINS=https://yourdomain.com,https://www.yourdomain.com
-   ```
-4. Install app deps and collect static:
-   ```bash
-   cd /var/www/unotes/app
-   pipenv install --system --deploy
-   python manage.py collectstatic --noinput
-   ```
-5. Configure Gunicorn with systemd:
-   - Place `deploy/gunicorn.service` into `/etc/systemd/system/gunicorn.service` and edit paths.
-   ```bash
-   sudo systemctl daemon-reload
-   sudo systemctl enable gunicorn
-   sudo systemctl start gunicorn
-   sudo systemctl status gunicorn --no-pager
-   ```
-6. Configure Nginx:
-   - Copy `deploy/nginx.conf` to `/etc/nginx/sites-available/unotes` and edit `server_name` and paths.
-   ```bash
-   sudo ln -s /etc/nginx/sites-available/unotes /etc/nginx/sites-enabled/unotes
-   sudo nginx -t
-   sudo systemctl reload nginx
-   ```
-7. DNS and TLS:
-   - Point your domain's A record to the server IP.
-   - Install Let's Encrypt TLS:
-   ```bash
-   sudo apt install certbot python3-certbot-nginx
-   sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com
-   ```
-
-## Local quick run
 ```bash
-pipenv install gunicorn
-python manage.py collectstatic --noinput
-pipenv run gunicorn unotes_project.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-## Environment Variables
-- `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`
-- Optional security flags auto-enabled when `DJANGO_DEBUG=False` (HSTS, secure cookies, SSL redirect).
+`requirements.txt` is the installation source used here. `Pipfile` and `Pipfile.lock` need reconciliation with it; do not assume they describe the same environment.
 
-## Storage & Database
-- Local `media/` is fine on a single VPS; on managed platforms use S3-like storage.
-- SQLite is okay for small demos; prefer PostgreSQL in production.
+Initialize the database and start the development server:
+
+```bash
+python manage.py migrate
+python manage.py runserver
+```
+
+Open <http://127.0.0.1:8000/> and create an account. New users can follow the setup flow to create a course, a topic, and their first note. To create an administrator, run `python manage.py createsuperuser`.
+
+Run the automated tests and Django's system checks:
+
+```bash
+python manage.py test notes
+python manage.py check
+```
+
+Local data defaults to `db.sqlite3` and `media/`. Development email is printed to the console. The optional `GEMINI_API_KEY` enables Gemini-backed summaries and flashcards; the application uses a basic fallback when it is absent or the API fails. `GEMINI_MODEL` can override the default model; verify its availability with your provider.
+
+To use Groq instead, set `AI_PROVIDER=groq` and `GROQ_API_KEY` in the server environment. `GROQ_MODEL` defaults to `openai/gpt-oss-120b`; check your account's available models and free-tier limits. The selected provider receives up to 2,000 characters of the note when a user requests generation. No API key is needed for the basic local fallback. Avoid sending private notes before reviewing the provider's terms.
+
+## Documentation
+
+- [Development guide](docs/development.md): architecture, workflows, and testing.
+- [Deployment guide](docs/deployment.md): configuration, storage, email, and deployment limitations.
+- [Security guide](docs/security.md): existing controls and known risks.
+- [TODO](TODO.md): outstanding work.
+
+**Production warning:** The current upload and media setup is not yet suitable for private student data. Review the deployment and security guides before deploying.

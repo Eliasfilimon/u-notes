@@ -1,54 +1,25 @@
-# TODO: Enhance U-Notes with Unique Features
+# TODO
 
-## Phase 1: Dependencies and Setup
-- [ ] Update Pipfile with new dependencies (openai, reportlab, markdown, pydub, speechrecognition, django-cors-headers, django-filter)
-- [ ] Install dependencies and update Pipfile.lock
-- [ ] Update settings.py with new apps, API keys, and configurations
+This is a working list, not a claim that the application is ready for production.
 
-## Phase 2: Models and Database
-- [ ] Add new models to models.py: Flashcard, StudySession, SharedNote, Comment, VoiceNote, UserActivity
-- [ ] Run makemigrations and migrate
+## Reliability and setup
 
-## Phase 3: AI Features (Summarization and Flashcards)
-- [ ] Implement note summarization view using OpenAI API
-- [ ] Implement flashcard generation from notes using AI
-- [ ] Add Flashcard model and views/forms
-- [ ] Create templates for summarization and flashcards
+- Reconcile `Pipfile` and `Pipfile.lock` with `requirements.txt` and verify a clean installation.
+- Test Gemini live with non-sensitive sample notes and a configured API key; verify model availability and assess output quality.
+- Complete and test the password-reset flow, including its done and complete routes and how users provide an email address.
+- Expand tests for signup, file uploads, exports, sharing, reminders, and the complete onboarding flow.
+- Review analytics activity tracking and study-session collection for completeness.
 
-## Phase 4: Collaboration Features
-- [ ] Add SharedNote and Comment models
-- [ ] Implement sharing notes with other users
-- [ ] Add commenting system on notes
-- [ ] Create collaboration templates and update existing ones
+## Security and deployment
 
-## Phase 5: Export Features
-- [ ] Implement PDF export for notes using reportlab
-- [ ] Implement Markdown export for notes
-- [ ] Add export buttons to note detail view
+- Design and implement private, persistent storage for documents, voice notes, and editor uploads, with authorization on access and a migration plan for existing files.
+- Review rich-text sanitization, upload content validation, and the security of the current editor.
+- Review rate limiting, trusted proxy configuration, production secrets, backups, and logging.
+- Decide on a production database and implement and test its configuration; the current settings use SQLite.
+- Verify the complete deployment process on the intended hosting platform.
 
-## Phase 6: Voice Notes
-- [ ] Add VoiceNote model
-- [ ] Implement voice recording and transcription
-- [ ] Add JavaScript for audio recording in templates
-- [ ] Create voice note views and templates
+## Product improvements
 
-## Phase 7: Study Analytics Dashboard
-- [ ] Add UserActivity and StudySession models
-- [ ] Implement tracking of user activities
-- [ ] Create analytics dashboard with charts
-- [ ] Add Chart.js for visualizations
-
-## Phase 8: Frontend and UI Updates
-- [ ] Update base template with new navigation
-- [ ] Add JavaScript for interactive features (voice recording, charts)
-- [ ] Ensure responsive design with Tailwind CSS
-
-## Phase 9: Testing and Documentation
-- [ ] Test each feature individually
-- [ ] Update README.md with new features and setup instructions
-- [ ] Add environment variables documentation
-
-## Phase 10: Final Touches
-- [ ] Optimize performance and add caching if needed
-- [ ] Add error handling and user feedback
-- [ ] Ensure security (API key protection, user permissions)
+- Add actual email or push delivery and scheduling if reminders should notify users outside the application. Current reminders are in-app only.
+- Improve accessibility and test responsive layouts across devices.
+- Evaluate more durable, conflict-aware note drafts; current drafts are stored in a browser tab.

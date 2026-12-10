@@ -1,7 +1,15 @@
 {% extends 'notes/base.html' %}
 
 {% block content %}
-<h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 dark:text-gray-200 mb-6 sm:mb-8 px-4 sm:px-0">Search Results for "{{ query }}"</h2>
+<h1 class="text-3xl font-bold mb-6">Search and filter notes</h1>
+<form method="get" class="bg-white dark:bg-gray-800 rounded-xl p-5 mb-8 grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <label class="text-sm">Search<input name="q" value="{{ query }}" class="block w-full border rounded-lg p-2 mt-1 dark:bg-gray-700" placeholder="Title or content"></label>
+    <label class="text-sm">Course<select name="course" class="block w-full border rounded-lg p-2 mt-1 dark:bg-gray-700"><option value="">All courses</option>{% for course in courses %}<option value="{{ course.pk }}" {% if request.GET.course == course.pk|stringformat:"s" %}selected{% endif %}>{{ course.name }}</option>{% endfor %}</select></label>
+    <label class="text-sm">Topic<select name="topic" class="block w-full border rounded-lg p-2 mt-1 dark:bg-gray-700"><option value="">All topics</option>{% for topic in topics %}<option value="{{ topic.pk }}" {% if request.GET.topic == topic.pk|stringformat:"s" %}selected{% endif %}>{{ topic.name }}</option>{% endfor %}</select></label>
+    <label class="text-sm">Updated after<input type="date" name="start" value="{{ request.GET.start }}" class="block w-full border rounded-lg p-2 mt-1 dark:bg-gray-700"></label>
+    <label class="text-sm">Updated before<input type="date" name="end" value="{{ request.GET.end }}" class="block w-full border rounded-lg p-2 mt-1 dark:bg-gray-700"></label>
+    <div><button class="bg-primary-600 text-white rounded-lg px-5 py-2" type="submit">Apply filters</button></div>
+</form>
 
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
     {% for note in notes %}
@@ -9,7 +17,7 @@
         <a href="{% url 'note_detail' note.pk %}" class="block">
             <h3 class="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800 dark:text-gray-200 mb-2">{{ note.title }}</h3>
             <div class="text-sm sm:text-base text-gray-600 dark:text-gray-400 mb-4 prose max-w-none dark:prose-invert line-clamp-3">
-                {{ note.content|safe|truncatewords_html:20 }}
+                {{ note.content|striptags|truncatewords:20 }}
             </div>
         </a>
         <div class="flex justify-end items-center gap-3 sm:gap-4">
@@ -19,7 +27,7 @@
     </div>
     {% empty %}
     <div class="col-span-full text-center py-8 sm:py-12 px-4">
-        <p class="text-gray-500 dark:text-gray-400 text-base sm:text-lg">No results found for your search.</p>
+        <p class="text-gray-500 dark:text-gray-400 text-base sm:text-lg">No notes match these filters.</p>
     </div>
     {% endfor %}
 </div>

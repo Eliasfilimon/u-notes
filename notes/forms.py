@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.conf import settings
 import os
-from .models import Note, Course, Topic, Document
+from .models import Note, Course, Topic, Document, StudyReminder
 
 
 def validate_file_extension(value):
@@ -133,6 +133,10 @@ class CourseForm(forms.ModelForm):
             import re
             if not re.match(r'^[A-Za-z0-9\s\-_]+$', code):
                 raise ValidationError('Course code can only contain letters, numbers, spaces, hyphens, and underscores')
+            if self.instance.owner_id and Course.objects.filter(
+                owner_id=self.instance.owner_id, course_code=code
+            ).exclude(pk=self.instance.pk).exists():
+                raise ValidationError('You already have a course with this code.')
         return code
 
 
@@ -153,3 +157,17 @@ class TopicForm(forms.ModelForm):
             if char.lower() in name.lower():
                 raise ValidationError('Name contains invalid characters')
         return name
+
+
+class StudyReminderForm(forms.ModelForm):
+    class Meta:
+        model = StudyReminder
+        fields = ['note', 'due_at']
+        widgets = {
+            'note': forms.Select(attrs={'class': 'w-full px-4 py-2 border rounded-lg dark:bg-gray-700'}),
+            'due_at': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'w-full px-4 py-2 border rounded-lg dark:bg-gray-700'}),
+        }
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['note'].queryset = Note.objects.filter(owner=user)

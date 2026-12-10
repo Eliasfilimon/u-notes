@@ -30,10 +30,13 @@
         </div>
         {% endif %}
 
+        <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">{% if ai_provider_enabled %}Generating sends up to the first 2,000 characters of this note to {{ ai_provider_name }}. If unavailable, basic local cards are used.{% else %}No AI provider is configured. Basic local cards will be used.{% endif %} Cards are saved automatically; review them for accuracy.</p>
+        {% if generation_source %}<p class="text-sm text-gray-600 dark:text-gray-300 mb-4">Generated using: {{ generation_source }}</p>{% endif %}
+        {% if success_message %}<p role="status" class="text-sm text-gray-700 dark:text-gray-200 mb-4">{{ success_message }}</p>{% endif %}
         <form method="post" class="mb-4 sm:mb-6">
             {% csrf_token %}
             <button type="submit" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 sm:py-3 px-4 sm:px-6 rounded-lg shadow-lg transition duration-200 text-sm sm:text-base">
-                <i class="fas fa-robot mr-2"></i>Generate Flashcards with AI
+                <i class="fas fa-robot mr-2"></i>Generate Flashcards
             </button>
         </form>
 

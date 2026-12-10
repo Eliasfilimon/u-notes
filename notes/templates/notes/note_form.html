@@ -1,33 +1,74 @@
 {% extends 'notes/base.html' %}
 
 {% block content %}
-<div class="bg-white dark:bg-gray-800 p-4 sm:p-6 lg:p-10 rounded-xl shadow-lg w-full max-w-2xl mx-auto">
-    <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-gray-200 mb-6 sm:mb-8">{% if form.instance.pk %}Edit Note{% else %}Create a New Note{% endif %}</h2>
-    <form method="post" class="space-y-4 sm:space-y-6">
+<div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-5 sm:p-8 lg:p-10 rounded-2xl w-full max-w-4xl mx-auto">
+    {% if request.session.onboarding %}<p class="text-primary-600 font-semibold mb-3">Step 3 of 3 · Write your first note</p>{% endif %}
+    <p class="text-xs uppercase tracking-widest font-bold text-primary-600 dark:text-primary-400">Your workspace</p>
+    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-2">{% if form.instance.pk %}Edit your note{% else %}Create a note{% endif %}</h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mt-2 mb-8">Give your ideas a place to live.</p>
+    <form method="post" class="space-y-4 sm:space-y-6" id="note-form">
         {% csrf_token %}
         <div>
             <label for="{{ form.title.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Title</label>
             {{ form.title }}
+            {{ form.title.errors }}
         </div>
-        <div>
+        {% if form.topic %}<div>
             <label for="{{ form.topic.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Topic</label>
             {{ form.topic }}
-        </div>
+            {{ form.topic.errors }}
+        </div>{% endif %}
         <div>
             <label for="{{ form.content.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Content</label>
             {{ form.media }}
             {{ form.content }}
+            {{ form.content.errors }}
         </div>
-        <div>
-            <label for="{{ form.tags.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tags</label>
-            {{ form.tags }}
-        </div>
+        {{ form.non_field_errors }}
+        <p id="draft-status" class="text-sm text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-700 rounded-xl px-4 py-3" role="status">A temporary draft is saved in this browser tab.</p>
+        <button type="button" id="restore-draft" hidden class="text-sm font-semibold text-primary-700 dark:text-primary-300 underline">Restore unsaved draft</button>
         <div class="flex flex-col sm:flex-row justify-end gap-3 sm:gap-4 pt-4">
             <a href="{% url 'note_list' %}" class="w-full sm:w-auto text-center px-4 py-2 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 border border-gray-300 dark:border-gray-600 rounded-lg transition-colors">Cancel</a>
-            <button type="submit" class="w-full sm:w-auto bg-blue-500 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg shadow-md hover:bg-blue-600 transition-colors">
-                <i class="fas fa-save mr-2"></i>Save
+            <button type="submit" class="w-full sm:w-auto bg-primary-600 text-white px-5 sm:px-6 py-3 rounded-xl font-semibold hover:bg-primary-700 transition-colors">
+                <i class="fas fa-save mr-2"></i>Save note
             </button>
         </div>
     </form>
 </div>
+<script>
+(() => {
+    const form = document.getElementById('note-form');
+    const key = 'unotes-draft:{{ request.user.pk }}:{{ form.instance.pk|default:"new" }}';
+    const title = document.getElementById('id_title');
+    const content = document.getElementById('id_content');
+    const topic = document.getElementById('id_topic');
+    const restore = document.getElementById('restore-draft');
+    const editor = () => window.CKEDITOR && CKEDITOR.instances[content.id];
+    try { if (sessionStorage.getItem(key)) restore.hidden = false; } catch (_) {}
+    restore.addEventListener('click', () => {
+        try {
+            const draft = JSON.parse(sessionStorage.getItem(key));
+            title.value = draft.title;
+            if (topic && draft.topic) topic.value = draft.topic;
+            if (editor()) editor().setData(draft.content); else content.value = draft.content;
+            restore.hidden = true;
+        } catch (_) { document.getElementById('draft-status').textContent = 'Unable to restore the draft.'; }
+    });
+    let timer;
+    const saveDraft = () => {
+            try {
+                sessionStorage.setItem(key, JSON.stringify({title: title.value, content: editor() ? editor().getData() : content.value, topic: topic ? topic.value : ''}));
+                document.getElementById('draft-status').textContent = 'Temporary draft saved in this browser tab.';
+            } catch (_) { document.getElementById('draft-status').textContent = 'Draft could not be saved in this browser.'; }
+    };
+    const save = () => {
+        clearTimeout(timer);
+        timer = setTimeout(saveDraft, 700);
+    };
+    form.addEventListener('input', save);
+    form.addEventListener('change', save);
+    if (window.CKEDITOR) CKEDITOR.on('instanceReady', event => { if (event.editor.name === content.id) event.editor.on('change', save); });
+    form.addEventListener('submit', () => { clearTimeout(timer); saveDraft(); });
+})();
+</script>
 {% endblock %}

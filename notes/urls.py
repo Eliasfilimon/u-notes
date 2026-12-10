@@ -4,6 +4,7 @@ from .views import CustomPasswordResetView, CustomPasswordResetConfirmView
 
 urlpatterns = [
     path('', views.home, name='home'),
+    path('onboarding/skip/', views.skip_onboarding, name='skip_onboarding'),
     path('notes/', views.note_list, name='note_list'),
     path('note/<int:pk>/', views.note_detail, name='note_detail'),
     path('course/<int:course_id>/', views.note_list, name='notes_by_course'),
@@ -14,6 +15,9 @@ urlpatterns = [
     path('note/<int:pk>/summarize/', views.note_summarize, name='note_summarize'),
     path('note/<int:pk>/flashcards/', views.generate_flashcards, name='generate_flashcards'),
     path('note/<int:pk>/flashcards/view/', views.view_flashcards, name='view_flashcards'),
+    path('note/<int:pk>/flashcards/<int:card_id>/review/', views.review_flashcard, name='review_flashcard'),
+    path('reminders/', views.reminders, name='reminders'),
+    path('reminders/<int:pk>/complete/', views.complete_reminder, name='complete_reminder'),
     path('note/<int:pk>/share/', views.share_note, name='share_note'),
     path('note/<int:pk>/share/remove/<int:user_id>/', views.unshare_note, name='unshare_note'),
     path('note/<int:pk>/comment/add/', views.add_comment, name='add_comment'),

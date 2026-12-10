@@ -5,10 +5,13 @@ from ckeditor_uploader.fields import RichTextUploadingField
 # Create your models here.
 class Course(models.Model):
     name = models.CharField(max_length=100)
-    course_code = models.CharField(max_length=20, unique=True)
+    course_code = models.CharField(max_length=20)
     university = models.CharField(max_length=100, default='University of Dodoma')
     owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='courses', null=True, blank=True)
     instructor = models.CharField(max_length=100, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['owner', 'course_code'], name='unique_course_code_per_owner')]
 
     def __str__(self):
         return f"{self.course_code} - {self.name}"
@@ -50,6 +53,26 @@ class Flashcard(models.Model):
     
     def __str__(self):
         return f"Flashcard for {self.note.title}"
+
+class FlashcardProgress(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    flashcard = models.ForeignKey(Flashcard, on_delete=models.CASCADE, related_name='progress')
+    needs_practice = models.BooleanField(default=True)
+    reviewed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['user', 'flashcard'], name='unique_flashcard_progress')]
+
+
+class StudyReminder(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reminders')
+    note = models.ForeignKey(Note, on_delete=models.CASCADE, related_name='reminders')
+    due_at = models.DateTimeField()
+    completed = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ['due_at']
+
 
 class StudySession(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='study_sessions')

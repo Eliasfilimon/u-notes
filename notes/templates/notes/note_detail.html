@@ -3,9 +3,10 @@
 {% block content %}
 <div class="mb-4 sm:mb-6 px-4 sm:px-0">
     <nav class="flex items-center text-xs sm:text-sm text-gray-600 dark:text-gray-400 space-x-1 sm:space-x-2 overflow-x-auto">
-        <a href="{% url 'note_list' %}" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors whitespace-nowrap">
-            <i class="fas fa-arrow-left mr-1"></i>My Notes
+        <a href="{% if is_owner %}{% url 'note_list' %}{% else %}{% url 'shared_notes_list' %}{% endif %}" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors whitespace-nowrap">
+            <i class="fas fa-arrow-left mr-1"></i>{% if is_owner %}My Notes{% else %}Shared Notes{% endif %}
         </a>
+        {% if is_owner %}
         <span>/</span>
         <a href="{% url 'notes_by_course' note.topic.course.pk %}" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate max-w-[100px] sm:max-w-none">
             {{ note.topic.course.name }}
@@ -14,6 +15,9 @@
         <a href="{% url 'notes_by_topic' note.topic.pk %}" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate max-w-[100px] sm:max-w-none">
             {{ note.topic.name }}
         </a>
+        {% else %}
+        <span>/</span><span>{{ note.topic.course.name }} · {{ note.topic.name }}</span>
+        {% endif %}
         <span>/</span>
         <span class="text-gray-500 truncate max-w-[100px] sm:max-w-none">{{ note.title|truncatewords:5 }}</span>
     </nav>
@@ -25,17 +29,12 @@
         <span>Topic: {{ note.topic.name }}</span> |
         <span>Updated: {{ note.updated_at|date:"F j, Y" }}</span>
     </div>
-    <div class="mb-4">
-        {% for tag in note.tags.all %}
-            <a href="{% url 'notes_by_tag' tag.slug %}" class="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded-full">{{ tag.name }}</a>
-        {% endfor %}
-    </div>
     <div class="prose max-w-none dark:prose-invert">
         {{ note.content|safe }}
     </div>
     
     <!-- AI Features Section -->
-    <div class="mt-6 sm:mt-8 p-4 sm:p-6 bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-lg border border-purple-200 dark:border-purple-700">
+    {% if is_owner %}<div class="mt-6 sm:mt-8 p-4 sm:p-6 bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-lg border border-purple-200 dark:border-purple-700">
         <h3 class="text-base sm:text-lg font-semibold text-gray-800 dark:text-gray-200 mb-3 sm:mb-4">
             <i class="fas fa-robot mr-2 text-purple-600"></i>AI Study Tools
         </h3>
@@ -55,7 +54,7 @@
             </a>
             {% endif %}
         </div>
-    </div>
+    </div>{% endif %}
     
     <!-- Export Section -->
     <div class="mt-6 sm:mt-8 p-4 sm:p-6 bg-gradient-to-r from-green-50 to-teal-50 dark:from-green-900/20 dark:to-teal-900/20 rounded-lg border border-green-200 dark:border-green-700">
@@ -109,11 +108,7 @@
                         </div>
                     </div>
                     {% if comment.user == request.user or note.owner == request.user %}
-                    <a href="{% url 'delete_comment' note.pk comment.id %}" 
-                       onclick="return confirm('Delete this comment?')"
-                       class="text-red-600 hover:text-red-800 dark:text-red-400">
-                        <i class="fas fa-trash"></i>
-                    </a>
+                    <form method="post" action="{% url 'delete_comment' note.pk comment.id %}" onsubmit="return confirm('Delete this comment?')">{% csrf_token %}<button type="submit" aria-label="Delete comment" class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button></form>
                     {% endif %}
                 </div>
                 <p class="text-gray-700 dark:text-gray-300">{{ comment.content }}</p>
@@ -135,11 +130,7 @@
                                 </div>
                             </div>
                             {% if reply.user == request.user or note.owner == request.user %}
-                            <a href="{% url 'delete_comment' note.pk reply.id %}" 
-                               onclick="return confirm('Delete this reply?')"
-                               class="text-red-600 hover:text-red-800 dark:text-red-400 text-sm">
-                                <i class="fas fa-trash"></i>
-                            </a>
+                            <form method="post" action="{% url 'delete_comment' note.pk reply.id %}" onsubmit="return confirm('Delete this reply?')">{% csrf_token %}<button type="submit" aria-label="Delete reply" class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button></form>
                             {% endif %}
                         </div>
                         <p class="text-sm text-gray-700 dark:text-gray-300">{{ reply.content }}</p>
@@ -178,12 +169,12 @@
     </div>
     
     <div class="mt-8 flex justify-between items-center">
-        <a href="{% url 'note_list' %}" class="bg-gray-500 dark:bg-gray-600 text-white px-6 py-3 rounded-lg shadow-md hover:bg-gray-600 dark:hover:bg-gray-700 transition-colors">
+        <a href="{% if is_owner %}{% url 'note_list' %}{% else %}{% url 'shared_notes_list' %}{% endif %}" class="bg-gray-500 dark:bg-gray-600 text-white px-6 py-3 rounded-lg shadow-md hover:bg-gray-600 dark:hover:bg-gray-700 transition-colors">
             <i class="fas fa-arrow-left mr-2"></i>Back
         </a>
-        <a href="{% url 'note_update' note.pk %}" class="bg-blue-500 text-white px-6 py-3 rounded-lg shadow-md hover:bg-blue-600 transition-colors">
+        {% if can_edit %}<a href="{% url 'note_update' note.pk %}" class="bg-blue-500 text-white px-6 py-3 rounded-lg shadow-md hover:bg-blue-600 transition-colors">
             <i class="fas fa-edit mr-2"></i>Edit Note
-        </a>
+        </a>{% endif %}
     </div>
 </div>
 {% endblock %}

@@ -4,24 +4,25 @@
 
 {% block content %}
 <div class="max-w-3xl mx-auto">
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 sm:p-8">
         <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-4 text-center">
-            <i class="fas fa-graduation-cap mr-2 text-green-600"></i>Study Mode
+            <i class="fas fa-graduation-cap mr-2 text-primary-600" aria-hidden="true"></i>Study Mode
         </h1>
         
         <div class="mb-6 text-center">
             <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-2">{{ note.title }}</h2>
             <p class="text-sm text-gray-600 dark:text-gray-400">
-                <span id="card-counter">1</span> / {{ flashcards.count }}
+                <span id="card-counter">{% if flashcards %}1{% else %}0{% endif %}</span> / {{ flashcards|length }}
             </p>
+            <div class="mt-3 text-sm"><a href="{% url 'view_flashcards' note.pk %}" class="text-primary-700 dark:text-primary-300">All cards</a> · <a href="?practice=1" class="text-primary-700 dark:text-primary-300">Needs practice</a></div>
         </div>
 
         {% if flashcards %}
         <div id="flashcard-container" class="mb-6">
             {% for flashcard in flashcards %}
             <div class="flashcard {% if not forloop.first %}hidden{% endif %}" data-index="{{ forloop.counter }}">
-                <div class="card-flip-container" onclick="this.classList.toggle('flipped')">
-                    <div class="card-front bg-gradient-to-br from-blue-500 to-purple-600 text-white rounded-xl p-8 min-h-[300px] flex items-center justify-center cursor-pointer shadow-xl">
+                <button type="button" class="card-flip-container w-full text-left" onclick="this.classList.toggle('flipped')" aria-label="Flip flashcard">
+                    <div class="card-front bg-primary-700 text-white rounded-2xl p-8 min-h-[300px] flex items-center justify-center cursor-pointer">
                         <div class="text-center">
                             <p class="text-sm font-semibold mb-4 opacity-90">
                                 <i class="fas fa-question-circle mr-2"></i>Question
@@ -32,7 +33,7 @@
                             </p>
                         </div>
                     </div>
-                    <div class="card-back bg-gradient-to-br from-green-500 to-teal-600 text-white rounded-xl p-8 min-h-[300px] flex items-center justify-center cursor-pointer shadow-xl hidden">
+                    <div class="card-back bg-accent-700 text-white rounded-2xl p-8 min-h-[300px] flex items-center justify-center cursor-pointer hidden">
                         <div class="text-center">
                             <p class="text-sm font-semibold mb-4 opacity-90">
                                 <i class="fas fa-check-circle mr-2"></i>Answer
@@ -43,23 +44,31 @@
                             </p>
                         </div>
                     </div>
+                </button>
+                <div class="mt-4 text-center">
+                    <p class="text-sm text-gray-500 mb-2">{% if flashcard.study_progress %}{% if flashcard.study_progress.needs_practice %}Needs practice{% else %}Marked as known{% endif %}{% else %}Not reviewed yet{% endif %}</p>
+                    <form method="post" action="{% url 'review_flashcard' note.pk flashcard.pk %}" class="flex justify-center gap-3">
+                        {% csrf_token %}
+                        <button name="rating" value="practice" class="border border-slate-300 dark:border-slate-600 rounded-xl px-4 py-2 font-semibold">Needs practice</button>
+                        <button name="rating" value="known" class="bg-accent-600 hover:bg-accent-700 text-white rounded-xl px-4 py-2 font-semibold">I know this</button>
+                    </form>
                 </div>
             </div>
             {% endfor %}
         </div>
 
         <div class="flex justify-between items-center">
-            <button id="prev-btn" onclick="previousCard()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition duration-200 disabled:opacity-50" disabled>
+            <button id="prev-btn" onclick="previousCard()" class="border border-slate-300 dark:border-slate-600 font-semibold py-2 px-5 rounded-xl transition disabled:opacity-50" disabled>
                 <i class="fas fa-chevron-left mr-2"></i>Previous
             </button>
             
-            <button id="next-btn" onclick="nextCard()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition duration-200">
+            <button id="next-btn" onclick="nextCard()" class="bg-primary-600 hover:bg-primary-700 text-white font-semibold py-2 px-5 rounded-xl transition disabled:opacity-50">
                 Next<i class="fas fa-chevron-right ml-2"></i>
             </button>
         </div>
         {% else %}
         <div class="text-center py-12">
-            <p class="text-gray-600 dark:text-gray-400 mb-4">No flashcards yet!</p>
+            <p class="text-gray-600 dark:text-gray-400 mb-4">{% if request.GET.practice == '1' %}No cards need practice right now.{% else %}No flashcards yet!{% endif %}</p>
             <a href="{% url 'generate_flashcards' note.pk %}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition duration-200 inline-block">
                 <i class="fas fa-plus mr-2"></i>Generate Flashcards
             </a>
@@ -92,7 +101,7 @@
 
 <script>
 let currentCard = 1;
-const totalCards = {{ flashcards.count }};
+const totalCards = {{ flashcards|length }};
 
 function updateButtons() {
     document.getElementById('prev-btn').disabled = currentCard === 1;
@@ -130,7 +139,7 @@ function previousCard() {
 document.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') nextCard();
     if (e.key === 'ArrowLeft') previousCard();
-    if (e.key === ' ') {
+    if (e.key === ' ' && totalCards && !['INPUT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement.tagName)) {
         e.preventDefault();
         document.querySelector('.flashcard:not(.hidden) .card-flip-container').classList.toggle('flipped');
     }

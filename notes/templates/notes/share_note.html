@@ -76,11 +76,9 @@
                             </p>
                         </div>
                     </div>
-                    <a href="{% url 'unshare_note' note.pk share.shared_with.id %}" 
-                       onclick="return confirm('Remove access for this user?')"
-                       class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">
-                        <i class="fas fa-times"></i>
-                    </a>
+                    <form method="post" action="{% url 'unshare_note' note.pk share.shared_with.id %}" onsubmit="return confirm('Remove access for this user?')">
+                        {% csrf_token %}<button type="submit" aria-label="Remove access" class="text-red-600 hover:text-red-800"><i class="fas fa-times"></i></button>
+                    </form>
                 </div>
                 {% endfor %}
             </div>
