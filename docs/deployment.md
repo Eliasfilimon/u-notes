@@ -38,6 +38,20 @@ Use the hosting platform's assigned port and configure HTTPS, hosts, trusted ori
 
 For a VPS, `deploy/gunicorn.service` and `deploy/nginx.conf` are examples requiring site-specific paths and configuration. Do not expose the development server to the internet.
 
+## GitHub Actions CI/CD
+
+`.github/workflows/ci-cd.yml` runs Django checks, checks for missing migrations, applies migrations to an ephemeral SQLite database, collects static files, and runs the `notes` test suite on pull requests and pushes to `main`. The workflow also supports manual test runs.
+
+After a successful push to `main`, the deployment job sends the tested commit SHA to a Render deploy hook. Pull requests and manual runs do not deploy. To enable this:
+
+1. Connect the Render service to this repository and configure its build, runtime, environment variables, and storage as appropriate.
+2. In Render, copy the service's **Deploy Hook** URL from its settings. Treat the entire URL as a secret.
+3. In GitHub, create a `production` environment and add `RENDER_DEPLOY_HOOK_URL` as an environment secret (or add it as a repository secret). Configure environment approvals if desired.
+4. Disable Render's automatic deploy-on-push for this service so it cannot bypass the test job.
+5. Push to `main` and inspect both GitHub Actions and Render. If the hook is missing, the deployment job fails with a configuration message.
+
+The workflow confirms that Render **accepted the deployment request**; it does not wait for the build, migration, or rollout to succeed. Verify the actual deployment in Render. A newer workflow run cancels an in-progress run on the same ref, but it cannot cancel a deployment request Render has already accepted.
+
 ## Operational checks
 
 - Run tests and Django deployment checks with production-like settings.
